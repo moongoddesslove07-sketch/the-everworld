@@ -72,8 +72,8 @@ scene.fogDensity=.0025;
 scene.fogColor=new BABYLON.Color3(.48,.62,.59);
 
 // Lighting
-const hemi=new BABYLON.HemisphericLight("ambient",new BABYLON.Vector3(0,1,0),.8);
-hemi.groundColor=new BABYLON.Color3(.15,.22,.17);
+const hemi=new BABYLON.HemisphericLight("ambient",new BABYLON.Vector3(0,1,0),scene);
+hemi.intensity=.8;
 
 const sun=new BABYLON.DirectionalLight("sun",new BABYLON.Vector3(-.5,-1,.4),scene);
 sun.position=new BABYLON.Vector3(30,55,-25);
