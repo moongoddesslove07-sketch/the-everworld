@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Everworld | Empress Light</title>
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10251f;font-family:Arial,sans-serif}
+#renderCanvas{width:100%;height:100%;display:block;touch-action:none}
+#brand{position:absolute;top:24px;left:30px;color:#f1dfb9;pointer-events:none}
+#brand strong{font-family:Georgia,serif;font-size:25px;letter-spacing:3px;font-weight:400}
+#brand small{display:block;font-size:9px;letter-spacing:4px;margin-top:7px}
+#tag{position:absolute;top:27px;right:25px;color:#e8d7b1;border:1px solid #d4bc8355;padding:11px 16px;font-size:10px;letter-spacing:2px;background:#102b25aa}
+#intro{position:absolute;left:7%;top:26%;color:white;pointer-events:none}
+#intro small{letter-spacing:4px;color:#e0c58f;font-size:10px}
+h1{font:normal clamp(42px,6vw,75px)/.95 Georgia,serif;margin:17px 0}
+#intro p{font-size:13px;line-height:1.8;color:#e1e5dc;max-width:340px}
+#destinations{position:absolute;right:25px;top:32%;width:190px;padding:17px;background:#102a24dd;border:1px solid #d2b87a55}
+#destinations h2{font:normal 21px Georgia,serif;color:#e8d5ad;margin:0 0 12px}
+#destinations button{width:100%;text-align:left;background:#ffffff0b;border:1px solid #ffffff22;color:#eee3cb;padding:11px;margin:4px 0;cursor:pointer;font-size:10px;letter-spacing:1px}
+#destinations button:hover{background:#c6aa6c33}
+#help{position:absolute;bottom:20px;left:27px;color:#eee3cb;font-size:10px;line-height:1.8;letter-spacing:1px}
+#message{position:absolute;bottom:65px;left:50%;transform:translateX(-50%);background:#102a24ee;border:1px solid #c9ae75;color:#f2dfb6;padding:12px 18px;font-size:11px;opacity:0;transition:opacity .3s;pointer-events:none}
+@media(max-width:650px){
+#brand{left:15px;top:15px}#brand strong{font-size:18px}
+#tag{right:12px;top:15px;font-size:8px;padding:8px}
+#intro{left:6%;top:20%}#intro p{max-width:220px;font-size:11px}
+#destinations{right:10px;top:auto;bottom:65px;width:155px;padding:10px}
+#destinations button{padding:8px;font-size:8px}
+#help{left:12px;bottom:12px;font-size:8px}
+}
+</style>
+</head>
+<body>
+<canvas id="renderCanvas"></canvas>
+
+<div id="brand">
+<strong>EMPRESS LIGHT</strong>
+<small>THE EVERWORLD</small>
+</div>
+<div id="tag">3D WORLD · DEVELOPMENT PREVIEW</div>
+
+<div id="intro">
+<small>A WORLD OF YOUR OWN</small>
+<h1>Welcome to<br>The Everworld.</h1>
+<p>One connection. One world. Enter, explore and experience a new place to belong.</p>
+</div>
+
+<div id="destinations">
+<h2>Explore the City</h2>
+<button data-x="0" data-z="0">01 · ARRIVAL PLAZA</button>
+<button data-x="-24" data-z="12">02 · EMPRESS LOUNGE</button>
+<button data-x="0" data-z="28">03 · HEALING GARDENS</button>
+<button data-x="24" data-z="12">04 · WELLNESS SANCTUARY</button>
+<button data-x="-24" data-z="-15">05 · STYLE STUDIO</button>
+<button data-x="24" data-z="-15">06 · DATING DISTRICT</button>
+</div>
+
+<div id="help">W A S D — WALK &nbsp; | &nbsp; MOUSE — LOOK AROUND<br>SCROLL — ZOOM &nbsp; | &nbsp; ESC — RELEASE MOUSE</div>
+<div id="message"></div>
+
+<script>
+const canvas=document.getElementById("renderCanvas");
+const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true});
+const scene=new BABYLON.Scene(engine);
+scene.clearColor=new BABYLON.Color4(.48,.62,.59,1);
+scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;
+scene.fogDensity=.0025;
+scene.fogColor=new BABYLON.Color3(.48,.62,.59);
+
+// Lighting
+const hemi=new BABYLON.HemisphericLight("ambient",new BABYLON.Vector3(0,1,0),.8);
+hemi.groundColor=new BABYLON.Color3(.15,.22,.17);
+
+const sun=new BABYLON.DirectionalLight("sun",new BABYLON.Vector3(-.5,-1,.4),scene);
+sun.position=new BABYLON.Vector3(30,55,-25);
+sun.intensity=2.1;
+
+const shadows=new BABYLON.ShadowGenerator(2048,sun);
+shadows.useBlurExponentialShadowMap=true;
+shadows.blurKernel=24;
+
+// Camera
+const camera=new BABYLON.UniversalCamera("visitorCamera",new BABYLON.Vector3(0,3,-16),scene);
+camera.setTarget(new BABYLON.Vector3(0,2,5));
+camera.attachControl(canvas,true);
+camera.speed=.35;
+camera.angularSensibility=2500;
+camera.inertia=.75;
+camera.keysUp=[87,38];
+camera.keysDown=[83,40];
+camera.keysLeft=[65,37];
+camera.keysRight=[68,39];
+camera.applyGravity=true;
+camera.ellipsoid=new BABYLON.Vector3(.6,1,.6);
+scene.gravity=new BABYLON.Vector3(0,-.25,0);
+scene.collisionsEnabled=true;
+camera.checkCollisions=true;
+
+// Materials
+function material(name,color,roughness=.7,metallic=0){
+ const m=new BABYLON.PBRMaterial(name,scene);
+ m.albedoColor=BABYLON.Color3.FromHexString(color);
+ m.roughness=roughness;
+ m.metallic=metallic;
+ return m;
+}
+const grass=material("Emerald grass","#284e39");
+const paving=material("Stone paving","#c7c0ad",.85);
+const cream=material("Champagne limestone","#ded4bb",.7);
+const gold=material("Warm champagne metal","#bd9b5d",.3,.75);
+const glass=material("Architectural glass","#527d78",.15,.55);
+const dark=material("Dark glass","#183b35",.12,.65);
+const water=material("Fountain water","#559b91",.16,.35);
+const bark=material("Tree bark","#654b34");
+const leaves=material("Evergreen foliage","#315d42");
+
+function block(name,x,y,z,w,h,d,mat){
+ const b=BABYLON.MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},scene);
+ b.position.set(x,y,z);
+ b.material=mat;
+ b.checkCollisions=true;
+ b.receiveShadows=true;
+ shadows.addShadowCaster(b);
+ return b;
+}
+function cylinder(name,x,y,z,diameter,height,mat,tess=40){
+ const c=BABYLON.MeshBuilder.CreateCylinder(name,{diameter,height,tessellation:tess},scene);
+ c.position.set(x,y,z);
+ c.material=mat;
+ c.receiveShadows=true;
+ shadows.addShadowCaster(c);
+ return c;
+}
+
+// Ground
+const ground=BABYLON.MeshBuilder.CreateGround("cityGround",{width:180,height:180},scene);
+ground.material=grass;
+ground.checkCollisions=true;
+ground.receiveShadows=true;
+
+// Plaza
+block("main plaza",0,.05,0,38,.15,38,paving);
+block("main avenue",0,.08,27,6,.12,45,paving);
+block("north avenue",0,.08,-27,6,.12,45,paving);
+block("east avenue",27,.08,0,45,.12,6,paving);
+block("west avenue",-27,.08,0,45,.12,6,paving);
+
+// Fountain
+cylinder("fountain base",0,.35,0,9,.6,gold,64);
+cylinder("fountain rim",0,.7,0,8.4,.22,cream,64);
+cylinder("fountain water",0,.83,0,7.9,.08,water,64);
+cylinder("fountain pedestal",0,1.3,0,1.4,.9,gold);
+cylinder("fountain crown",0,1.8,0,2,.15,cream);
+
+const waterMaterial=new BABYLON.StandardMaterial("water detail",scene);
+waterMaterial.diffuseColor=new BABYLON.Color3(.7,.95,.91);
+waterMaterial.alpha=.65;
+const jet=BABYLON.MeshBuilder.CreateCylinder("water jet",{height:1.3,diameter:.09},scene);
+jet.position.set(0,2.5,0);
+jet.material=waterMaterial;
+
+// Modern buildings
+function building(name,x,z,w,d,h){
+ block(name+" structure",x,h/2,z,w,h,d,cream);
+ block(name+" roof",x,h+.12,z,w+.45,.25,d+.45,gold);
+ block(name+" glass facade",x,h*.55,z-d/2-.035,w*.76,h*.55,.06,dark);
+ for(let i=-1;i<=1;i++){
+  block(name+" facade frame",x+i*w*.25,h*.55,z-d/2-.08,.07,h*.58,.06,gold);
+ }
+ block(name+" balcony",x,h*.78,z-d/2-.5,w*.85,.12,.8,cream);
+ block(name+" upper section",x,h+.65,z,w*.5,.9,d*.6,cream);
+}
+building("Lounge building",-25,14,13,12,13);
+building("Wellness building",25,14,13,12,15);
+building("Style building",-25,-18,13,12,11);
+building("Dating building",25,-18,13,12,14);
+
+// Trees
+function tree(x,z,s=1){
+ const trunk=cylinder("tree trunk",x,1.25*s,z,.5*s,2.5*s,bark,16);
+ const crown=BABYLON.MeshBuilder.CreateSphere("tree crown",{diameter:3.1*s,segments:16},scene);
+ crown.position.set(x,3.3*s,z);
+ crown.material=leaves;
+ shadows.addShadowCaster(crown);
+ const crown2=BABYLON.MeshBuilder.CreateSphere("tree upper foliage",{diameter:2*s,segments:16},scene);
+ crown2.position.set(x+.5*s,4.1*s,z-.2*s);
+ crown2.material=leaves;
+ shadows.addShadowCaster(crown2);
+}
+for(let i=-3;i<=3;i++){
+ tree(i*6,12,.8);
+ tree(i*6,-12,.8);
+ tree(12,i*6,.8);
+ tree(-12,i*6,.8);
+}
+for(let i=0;i<28;i++){
+ const a=i*Math.PI*2/28;
+ tree(Math.cos(a)*38,Math.sin(a)*38,.9);
+}
+
+// Garden beds
+for(let i=0;i<5;i++){
+ const x=-10+i*5;
+ block("garden bed",x,.3,9,3.5,.5,2,leaves);
+ for(let j=0;j<4;j++){
+  const flower=BABYLON.MeshBuilder.CreateSphere("garden flower",{diameter:.35},scene);
+  flower.position.set(x-1+j*.65,.7,9);
+  flower.material=gold;
+ }
+}
+
+// Ambient decorative lights
+for(let x=-30;x<=30;x+=15){
+ for(let z=-30;z<=30;z+=15){
+  if(Math.abs(x)<10&&Math.abs(z)<10)continue;
+  const lamp=cylinder("lamp post",x,1.8,z,.12,3.6,gold,12);
+  const bulb=BABYLON.MeshBuilder.CreateSphere("lamp glow",{diameter:.45},scene);
+  bulb.position.set(x,3.7,z);
+  const lm=new BABYLON.StandardMaterial("lamp light",scene);
+  lm.emissiveColor=new BABYLON.Color3(1,.78,.42);
+  bulb.material=lm;
+ }
+}
+
+// Visitor avatar placeholder
+const avatar=BABYLON.MeshBuilder.CreateCapsule("visitor avatar",{height:1.8,radius:.35},scene);
+avatar.position.set(0,.95,-5);
+avatar.material=material("visitor clothing","#263f37");
+const head=BABYLON.MeshBuilder.CreateSphere("visitor head",{diameter:.65},scene);
+head.position.set(0,2.1,-5);
+head.material=material("visitor skin","#a97555");
+const avatarLight=new BABYLON.PointLight("avatar glow",new BABYLON.Vector3(0,2.5,-5),scene);
+avatarLight.diffuse=new BABYLON.Color3(.8,.65,.35);
+avatarLight.intensity=.3;
+
+// Destination camera positions
+const places=[
+ {x:0,z:0,name:"Arrival Plaza"},
+ {x:-25,z:14,name:"Empress Lounge"},
+ {x:0,z:28,name:"Healing Gardens"},
+ {x:25,z:14,name:"Wellness Sanctuary"},
+ {x:-25,z:-18,name:"Style Studio"},
+ {x:25,z:-18,name:"Dating District"}
+];
+
+function announce(message){
+ const el=document.getElementById("message");
+ el.textContent=message;
+ el.style.opacity=1;
+ clearTimeout(window.noticeTimer);
+ window.noticeTimer=setTimeout(()=>el.style.opacity=0,3000);
+}
+
+document.querySelectorAll("#destinations button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  const x=Number(button.dataset.x);
+  const z=Number(button.dataset.z);
+  camera.position.x=x;
+  camera.position.z=z-9;
+  camera.position.y=3;
+  camera.setTarget(new BABYLON.Vector3(x,2,z));
+  announce("Exploring: "+button.textContent.replace(/^\d+\s*[·-]\s*/,""));
+ });
+});
+
+scene.onBeforeRenderObservable.add(()=>{
+ const t=performance.now()*.001;
+ jet.scaling.y=1+Math.sin(t*3)*.12;
+ avatar.rotation.y=Math.sin(t*.6)*.12;
+});
+
+engine.runRenderLoop(()=>scene.render());
+
+window.addEventListener("resize",()=>engine.resize());
+announce("Welcome to The Everworld. Your journey begins here.");
+</script>
+</body>
+</html>
