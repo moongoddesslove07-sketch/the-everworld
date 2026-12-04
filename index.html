@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Everworld | Empress Light</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Manrope:wght@300;400;500;600;700&display=swap');
+
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#071b17;color:#fff;font-family:Manrope,sans-serif}
+#world{position:fixed;inset:0}
+canvas{display:block}
+.shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(3,18,15,.55),transparent 25%,transparent 65%,rgba(3,18,15,.62))}
+.top{position:fixed;top:25px;left:32px;right:32px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.brand{font-family:'Cormorant Garamond',serif;font-size:29px;letter-spacing:2px;color:#f2dfb3}
+.brand small{display:block;font:9px Manrope,sans-serif;letter-spacing:4px;color:#d8c69e;margin-top:2px}
+.status{border:1px solid #d9c79a66;background:#102c25bb;padding:10px 15px;border-radius:30px;font-size:11px;letter-spacing:1px;color:#e8d9b5}
+.hero{position:fixed;top:23%;left:7%;z-index:2;pointer-events:none;max-width:440px}
+.eyebrow{font-size:10px;letter-spacing:4px;color:#e4c98f}
+h1{font:500 clamp(44px,6vw,76px)/.95 'Cormorant Garamond',serif;margin:15px 0;color:#fff4dc}
+.hero p{font-size:13px;line-height:1.8;color:#e0e4d8;max-width:330px}
+.actions{display:flex;gap:10px;margin-top:25px;pointer-events:auto;flex-wrap:wrap}
+button{cursor:pointer;font:600 10px Manrope,sans-serif;letter-spacing:1.3px;text-transform:uppercase;border-radius:3px;padding:13px 17px;transition:.2s}
+.primary{background:#d7bd83;color:#15251e;border:1px solid #d7bd83}
+.secondary{background:#102c25aa;color:#f1dfb7;border:1px solid #d7bd8377}
+button:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.panel{position:fixed;right:30px;top:27%;z-index:2;width:205px;background:#09251fce;border:1px solid #d7bd834d;padding:18px;backdrop-filter:blur(12px)}
+.panel h3{font:500 20px 'Cormorant Garamond',serif;color:#e9d6a9;margin:0 0 14px}
+.destination{display:block;width:100%;text-align:left;margin:7px 0;padding:11px 10px;background:#ffffff08;border:1px solid #ffffff1c;color:#e8e6d9;font-size:9px}
+.destination span{color:#cbb47e;margin-right:8px}
+.bottom{position:fixed;bottom:22px;left:32px;right:32px;display:flex;justify-content:space-between;align-items:end;z-index:2;pointer-events:none}
+.hint{font-size:10px;letter-spacing:1px;color:#e1ddce;line-height:1.8}
+.signature{font:italic 20px 'Cormorant Garamond',serif;color:#e1c991}
+#notice{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:4;background:#102c25ed;border:1px solid #d7bd83;padding:12px 18px;font-size:11px;color:#f3e4c1;opacity:0;transition:opacity .3s;pointer-events:none}
+@media(max-width:700px){
+.top{left:17px;right:17px;top:15px}.brand{font-size:22px}
+.hero{top:17%;left:6%;max-width:75%}.hero p{font-size:11px}
+.panel{top:auto;bottom:95px;right:14px;width:165px;padding:12px}
+.panel h3{font-size:17px}.destination{padding:9px 7px;font-size:8px}
+.bottom{left:17px;right:17px;bottom:15px}.hint{font-size:8px}
+}
+</style>
+</head>
+<body>
+<div id="world"></div>
+<div class="shade"></div>
+
+<header class="top">
+  <div class="brand">EMPRESS LIGHT<small>THE EVERWORLD</small></div>
+  <div class="status">✦ CITY PROTOTYPE &nbsp; · &nbsp; EXPLORATION OPEN</div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">A WORLD OF YOUR OWN</div>
+  <h1>Welcome to<br>The Everworld.</h1>
+  <p>One connection. One world. Enter, explore, experience. Discover a place to connect, recharge, express yourself and simply be.</p>
+  <div class="actions">
+    <button class="primary" id="enter">Enter the City</button>
+    <button class="secondary" id="look">Explore the View</button>
+  </div>
+</section>
+
+<aside class="panel">
+  <h3>Discover the City</h3>
+  <button class="destination" data-place="plaza"><span>01</span> Arrival Plaza</button>
+  <button class="destination" data-place="lounge"><span>02</span> Empress Lounge</button>
+  <button class="destination" data-place="garden"><span>03</span> Healing Gardens</button>
+  <button class="destination" data-place="wellness"><span>04</span> Wellness Sanctuary</button>
+  <button class="destination" data-place="style"><span>05</span> Style Studio</button>
+  <button class="destination" data-place="dating"><span>06</span> Dating District</button>
+</aside>
+
+<div id="notice"></div>
+<footer class="bottom">
+  <div class="hint">EXPLORE WITH YOUR MOUSE<br>MOVE WITH W A S D OR ARROW KEYS</div>
+  <div class="signature">Your world. Your way.</div>
+</footer>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+const host=document.getElementById('world');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9db7aa);
+scene.fog=new THREE.Fog(0x9db7aa,38,115);
+
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,250);
+camera.position.set(18,16,25);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+host.appendChild(renderer.domElement);
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,2,0);
+controls.enableDamping=true;
+controls.maxPolarAngle=Math.PI/2.05;
+controls.minDistance=8;
+controls.maxDistance=65;
+
+scene.add(new THREE.HemisphereLight(0xe6f1df,0x334b3b,2));
+const sun=new THREE.DirectionalLight(0xffe5b4,3.2);
+sun.position.set(-20,35,15);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+scene.add(sun);
+
+const mat=(color,roughness=.7,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const grass=mat(0x244c3b), stone=mat(0xc9c1a9), gold=mat(0xc6a66b,.3,.65);
+const darkGlass=new THREE.MeshStandardMaterial({color:0x193b35,roughness:.18,metalness:.45});
+const cream=mat(0xe6dfca), water=new THREE.MeshStandardMaterial({color:0x4f9d91,roughness:.18,metalness:.25});
+
+function box(x,y,z,w,h,d,material){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+}
+function cylinder(x,y,z,r1,r2,h,material,segments=32){
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+}
+
+// City ground and plaza
+box(0,-.45,0,150,.8,150,grass);
+box(0,-.02,0,35,.18,35,stone);
+box(0,.03,0,17,.12,17,cream);
+
+// Paths
+box(0,.01,22,5,.08,32,stone);
+box(0,.01,-22,5,.08,32,stone);
+box(22,.01,0,32,.08,5,stone);
+box(-22,.01,0,32,.08,5,stone);
+
+// Fountain
+cylinder(0,.25,0,4.2,4.2,.45,gold,64);
+cylinder(0,.52,0,3.7,3.7,.15,cream,64);
+cylinder(0,.68,0,3.35,3.35,.12,water,64);
+cylinder(0,1.15,0,.7,1.1,.85,gold);
+cylinder(0,1.65,0,.95,.95,.12,cream);
+const waterJet=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1.5,12),new THREE.MeshBasicMaterial({color:0xb9e9d9,transparent:true,opacity:.65}));
+waterJet.position.set(0,2.3,0);scene.add(waterJet);
+
+// Elegant buildings
+function building(x,z,w,d,h,accent=0xc9b783){
+ box(x,h/2,z,w,h,d,cream);
+ box(x,h+.12,z,w+.5,.25,d+.5,mat(accent));
+ box(x,h*.55,z-d/2-.015,w*.72,h*.45,.06,darkGlass);
+ for(let i=-1;i<=1;i++){
+  box(x+i*w*.27,h*.55,z-d/2-.06,.055,h*.5,.05,gold);
+ }
+ box(x,h+.55,z,w*.55,.55,d*.65,cream);
+}
+building(-15,-14,10,9,9);
+building(15,-14,10,9,12,0xb6a071);
+building(-15,15,10,9,8,0xb6a071);
+building(15,15,10,9,10);
+
+// Entrance arch
+box(0,3,-13,9,.5,1,gold);
+box(-4.25,1.6,-13,.5,3.2,1,gold);
+box(4.25,1.6,-13,.5,3.2,1,gold);
+
+// Trees
+function tree(x,z,s=1){
+ cylinder(x,1.15*s,z,.18*s,.28*s,2.3*s,mat(0x6c5037));
+ const crown=new THREE.Mesh(new THREE.SphereGeometry(1.25*s,16,12),mat(0x386d4d));
+ crown.position.set(x,2.65*s,z);crown.castShadow=true;scene.add(crown);
+ const crown2=new THREE.Mesh(new THREE.SphereGeometry(.8*s,16,12),mat(0x4d805a));
+ crown2.position.set(x+.35*s,3.15*s,z-.15*s);scene.add(crown2);
+}
+for(let i=-3;i<=3;i++){
+ tree(i*5.5,11,0.8);tree(i*5.5,-11,.8);
+ tree(11,i*5.5,.8);tree(-11,i*5.5,.8);
+}
+for(let i=0;i<24;i++){
+ const a=i*Math.PI*2/24;
+ tree(Math.cos(a)*31,Math.sin(a)*31,.9);
+}
+
+// Garden beds
+for(let i=0;i<4;i++){
+ const x=-8+i*5.3;
+ box(x,.2,8,3.5,.35,2.2,mat(0x536d48));
+ for(let j=0;j<5;j++){
+  const flower=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),mat([0xd6bd86,0xe3d9c3,0xb77b70][j%3]));
+  flower.position.set(x-1.3+j*.65,.65,8);scene.add(flower);
+ }
+}
+
+// Small avatar
+const avatar=new THREE.Group();
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,5,12),mat(0x243f37));
+body.position.y=1.05;body.castShadow=true;avatar.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.34,20,16),mat(0x9a674b));
+head.position.y=1.85;head.castShadow=true;avatar.add(head);
+const halo=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,8,32),gold);
+halo.position.y=2.35;halo.rotation.x=Math.PI/2;avatar.add(halo);
+avatar.position.set(0,0,5);scene.add(avatar);
+
+// Destination positions
+const places={
+ plaza:{camera:[18,16,25],target:[0,2,0],avatar:[0,0,5],message:'You are at the Arrival Plaza. Your Everworld journey begins here.'},
+ lounge:{camera:[-27,13,13],target:[-15,4,15],avatar:[-15,0,19],message:'Welcome to the Empress Lounge. A place to meet, unwind and connect.'},
+ garden:{camera:[0,12,25],target:[0,0,12],avatar:[0,0,9],message:'Welcome to the Healing Gardens. Pause, reflect and plant an intention.'},
+ wellness:{camera:[28,13,20],target:[15,4,15],avatar:[15,0,19],message:'Welcome to the Wellness Sanctuary. Take a breath and reset.'},
+ style:{camera:[-27,14,-18],target:[-15,4,-14],avatar:[-15,0,-9],message:'Welcome to the Style Studio. Your expression belongs here.'},
+ dating:{camera:[26,13,-20],target:[15,4,-14],avatar:[15,0,-9],message:'Welcome to the Dating District. Discover connection at your own pace.'}
+};
+let noticeTimer;
+function notify(message){
+ const n=document.getElementById('notice');n.textContent=message;n.style.opacity=1;
+ clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.style.opacity=0,3500);
+}
+function go(place){
+ const p=places[place];if(!p)return;
+ camera.position.set(...p.camera);controls.target.set(...p.target);
+ avatar.position.set(...p.avatar);notify(p.message);
+}
+document.querySelectorAll('[data-place]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.place)));
+document.getElementById('enter').addEventListener('click',()=>{
+ document.querySelector('.hero').style.opacity='.15';
+ go('plaza');
+ notify('Welcome in. Use the city map to discover your first destination.');
+});
+document.getElementById('look').addEventListener('click',()=>{
+ document.querySelector('.hero').style.opacity='.15';
+ camera.position.set(29,24,32);controls.target.set(0,2,0);
+});
+
+// Keyboard movement
+const keys={};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+function moveAvatar(){
+ const speed=.12;
+ if(keys.w||keys.arrowup)avatar.position.z-=speed;
+ if(keys.s||keys.arrowdown)avatar.position.z+=speed;
+ if(keys.a||keys.arrowleft)avatar.position.x-=speed;
+ if(keys.d||keys.arrowright)avatar.position.x+=speed;
+ avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-32,32);
+ avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-32,32);
+}
+function animate(){
+ requestAnimationFrame(animate);
+ moveAvatar();
+ waterJet.scale.y=1+Math.sin(Date.now()*.003)*.08;
+ controls.update();renderer.render(scene,camera);
+}
+animate();
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+notify('The Everworld prototype is ready to explore.');
+</script>
+</body>
+</html>
