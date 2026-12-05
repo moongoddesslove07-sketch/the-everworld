@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Everworld | Photoreal Asset Test</title>
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+<script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
+<style>
+:root{color-scheme:dark;--gold:#d9c18c;--glass:rgba(7,24,21,.82)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#091713;color:#f7f0df;font-family:Arial,sans-serif}
+#renderCanvas{width:100%;height:100%;display:block;touch-action:none}
+header{position:absolute;z-index:3;top:20px;left:24px;right:24px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.brand{font:26px Georgia,serif;letter-spacing:3px;color:#f0dfb8}.brand small{display:block;font:9px Arial,sans-serif;letter-spacing:4px;margin-top:6px;color:#d5c39d}
+#status{padding:10px 13px;border:1px solid #d9c18c66;background:var(--glass);font-size:10px;letter-spacing:1px}
+#panel{position:absolute;z-index:3;right:22px;top:25%;width:220px;padding:16px;background:var(--glass);border:1px solid #d9c18c66;backdrop-filter:blur(12px)}
+#panel h2{font:21px Georgia,serif;color:var(--gold);margin:0 0 12px}
+#panel button{display:block;width:100%;margin:6px 0;padding:10px;text-align:left;background:#ffffff0a;border:1px solid #ffffff25;color:#f4ead3;cursor:pointer;font-size:10px;letter-spacing:.7px}
+#panel button:hover{border-color:var(--gold);background:#d9c18c18}
+#help{position:absolute;z-index:2;bottom:18px;left:24px;font-size:10px;line-height:1.7;letter-spacing:.8px;color:#e8dfca;text-shadow:0 1px 4px #000}
+#notice{position:absolute;z-index:4;bottom:70px;left:50%;transform:translateX(-50%);max-width:min(90vw,620px);padding:12px 16px;background:var(--glass);border:1px solid #d9c18c;color:#f7ecd2;font-size:11px;line-height:1.5}
+@media(max-width:650px){header{top:12px;left:12px;right:12px}.brand{font-size:18px}#status{font-size:8px;padding:8px}#panel{top:auto;right:10px;bottom:72px;width:170px;padding:10px}#panel button{padding:8px;font-size:8px}#help{left:12px;bottom:10px;font-size:8px}#notice{bottom:245px}}
+</style>
+</head>
+<body>
+<canvas id="renderCanvas"></canvas>
+<header><div class="brand">EMPRESS LIGHT<small>EVERWORLD · PHOTOREAL ASSET TEST</small></div><div id="status">INITIALIZING 3D WORLD…</div></header>
+<aside id="panel"><h2>Explore Everworld</h2>
+<button data-place="plaza">01 · ARRIVAL PLAZA</button>
+<button data-place="lounge">02 · EMPRESS LOUNGE</button>
+<button data-place="garden">03 · HEALING GARDENS</button>
+<button data-place="wellness">04 · WELLNESS SANCTUARY / SPA</button>
+<button data-place="style">05 · STYLE STUDIO</button>
+<button data-place="dating">06 · DATING DISTRICT</button>
+<button data-place="host">07 · HOST MODE / LIVE EXPERIENCE</button>
+</aside>
+<div id="help">MOUSE / TOUCH · LOOK AROUND &nbsp; | &nbsp; WASD / ARROWS · MOVE<br>SCROLL / PINCH · ZOOM &nbsp; | &nbsp; ESC · RELEASE POINTER</div>
+<div id="notice">Photoreal test scene: loading the real-asset pipeline. Missing models are reported rather than replaced with block placeholders.</div>
+<script>
+(() => {
+ const canvas=document.getElementById('renderCanvas');
+ const status=document.getElementById('status');
+ const notice=document.getElementById('notice');
+ const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:false,stencil:true,adaptToDeviceRatio:true});
+ const scene=new BABYLON.Scene(engine);
+ scene.clearColor=new BABYLON.Color4(.48,.57,.52,1);
+ scene.fogMode=BABYLON.Scene.FOGMODE_EXP2;scene.fogDensity=.0018;scene.fogColor=new BABYLON.Color3(.48,.57,.52);
+ scene.collisionsEnabled=true;
+ const camera=new BABYLON.UniversalCamera('visitorCamera',new BABYLON.Vector3(0,3,-18),scene);
+ camera.setTarget(new BABYLON.Vector3(0,2,5));camera.attachControl(canvas,true);
+ camera.speed=.38;camera.angularSensibility=2600;camera.inertia=.78;
+ camera.keysUp=[87,38];camera.keysDown=[83,40];camera.keysLeft=[65,37];camera.keysRight=[68,39];
+ camera.applyGravity=true;camera.ellipsoid=new BABYLON.Vector3(.55,1,.55);scene.gravity=new BABYLON.Vector3(0,-.25,0);camera.checkCollisions=true;
+ const hemi=new BABYLON.HemisphericLight('sky fill',new BABYLON.Vector3(0,1,0),scene);hemi.intensity=.75;
+ const sun=new BABYLON.DirectionalLight('sun',new BABYLON.Vector3(-.45,-1,.35),scene);sun.position=new BABYLON.Vector3(35,60,-25);sun.intensity=2.4;
+ const shadows=new BABYLON.ShadowGenerator(2048,sun);shadows.useBlurExponentialShadowMap=true;shadows.blurKernel=24;
+ scene.environmentTexture=BABYLON.CubeTexture.CreateFromPrefilteredData('https://assets.babylonjs.com/environments/environmentSpecular.env',scene);
+ scene.environmentIntensity=.8;
+ const groundMat=new BABYLON.PBRMaterial('ground',scene);groundMat.albedoColor=new BABYLON.Color3(.15,.23,.17);groundMat.roughness=.95;
+ const pathMat=new BABYLON.PBRMaterial('stone path',scene);pathMat.albedoColor=new BABYLON.Color3(.55,.52,.44);pathMat.roughness=.88;
+ const ground=BABYLON.MeshBuilder.CreateGround('landscape',{width:240,height:240,subdivisions:2},scene);ground.material=groundMat;ground.checkCollisions=true;ground.receiveShadows=true;
+ function path(name,x,z,w,d){const m=BABYLON.MeshBuilder.CreateGround(name,{width:w,height:d},scene);m.position.set(x,.025,z);m.material=pathMat;m.checkCollisions=true;return m}
+ path('central promenade',0,0,8,110);path('east promenade',0,0,110,8);path('south walk',0,32,60,5);path('north walk',0,-32,60,5);
+ const destinations={
+  plaza:{pos:[0,3,-18],target:[0,2,0],label:'Arrival Plaza'},
+  lounge:{pos:[-24,3,3],target:[-24,2,14],label:'Empress Lounge'},
+  garden:{pos:[0,3,23],target:[0,1,32],label:'Healing Gardens'},
+  wellness:{pos:[24,3,3],target:[24,2,14],label:'Wellness Sanctuary / Spa'},
+  style:{pos:[-24,3,-35],target:[-24,2,-24],label:'Style Studio'},
+  dating:{pos:[24,3,-35],target:[24,2,-24],label:'Dating District'},
+  host:{pos:[0,8,-48],target:[0,2,-32],label:'Host Mode / LIVE Experience'}
+ };
+ // Each destination is an asset anchor. Actual building geometry must come from authored/licensed GLB models.
+ const manifest=[
+  {name:'Arrival Plaza landmark',file:'assets/models/arrival-plaza.glb',position:[0,0,0],scale:1},
+  {name:'Empress Lounge building',file:'assets/models/empress-lounge.glb',position:[-24,0,14],scale:1},
+  {name:'Healing Gardens environment',file:'assets/models/healing-gardens.glb',position:[0,0,32],scale:1},
+  {name:'Wellness Sanctuary spa',file:'assets/models/wellness-spa.glb',position:[24,0,14],scale:1},
+  {name:'Style Studio building',file:'assets/models/style-studio.glb',position:[-24,0,-24],scale:1},
+  {name:'Dating District building',file:'assets/models/dating-district.glb',position:[24,0,-24],scale:1},
+  {name:'Resident pedestrian 01',file:'assets/models/resident-01.glb',position:[-4,0,7],scale:1},
+  {name:'Resident pedestrian 02',file:'assets/models/resident-02.glb',position:[5,0,10],scale:1},
+  {name:'Visitor avatar base',file:'assets/models/visitor-avatar.glb',position:[0,0,-4],scale:1}
+ ];
+ let loaded=0,failed=0;
+ async function loadAssets(){
+  for(const asset of manifest){
+   try{
+    const result=await BABYLON.SceneLoader.ImportMeshAsync(null,'',asset.file,scene);
+    const root=new BABYLON.TransformNode(asset.name+' root',scene);
+    result.meshes.forEach(mesh=>{if(mesh.parent===null)mesh.parent=root});
+    root.position=new BABYLON.Vector3(...asset.position);root.scaling.setAll(asset.scale);
+    result.meshes.forEach(mesh=>{if(mesh.getTotalVertices()>0){mesh.receiveShadows=true;shadows.addShadowCaster(mesh)}});
+    loaded++;
+   }catch(err){failed++;console.info('Asset not yet added:',asset.file)}
+  }
+  status.textContent=loaded+' REAL ASSETS LOADED · '+failed+' ASSET FILES PENDING';
+  notice.textContent=failed
+   ? 'Scene is ready. '+failed+' model files are still needed in assets/models/. See assets/models/README.md for the exact asset list and quality requirements.'
+   : 'All listed models loaded. Inspect scale, lighting, collisions and character placement.';
+ }
+ document.querySelectorAll('[data-place]').forEach(button=>button.addEventListener('click',()=>{
+  const key=button.dataset.place,p=destinations[key];camera.position.set(...p.pos);camera.setTarget(new BABYLON.Vector3(...p.target));notice.textContent='Exploring: '+p.label+' · Add the destination GLB model to replace this asset anchor.';
+ }));
+ loadAssets();
+ engine.runRenderLoop(()=>scene.render());
+ window.addEventListener('resize',()=>engine.resize());
+})();
+</script>
+</body>
+</html>
