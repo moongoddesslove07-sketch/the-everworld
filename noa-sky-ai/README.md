@@ -14,7 +14,7 @@ Open `index.html` in a browser, or serve this folder with any static file server
 
 ## Features
 - Dashboard and content workflow
-- Story Studio with an Episode 1 starter for *The Message*
+- Story Studio with an Episode 1 starter for *The Message* and per-story continuity locks for character facts, timelines, and unresolved mysteries
 - Idea board and editable content drafts
 - Content calendar
 - Manual performance tracker
